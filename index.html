@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Generate a premium, professional resume with real-time editing, custom styling, and print-optimized PDF export.">
+  <title>ApexResume | Premium Resume Builder</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <!-- Lucide Icons & html2pdf.js -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div class="app-wrapper">
+    <!-- Navbar / Header -->
+    <header class="app-header">
+      <div class="header-logo">
+        <div class="logo-icon"><i data-lucide="sparkles"></i></div>
+        <h1>Apex<span>Resume</span></h1>
+      </div>
+      <div class="header-actions">
+        <button id="btn-load-sample" class="btn btn-secondary" title="Load sample data">
+          <i data-lucide="refresh-cw"></i> <span>Load Sample</span>
+        </button>
+        <button id="btn-import" class="btn btn-secondary" title="Import from JSON file">
+          <i data-lucide="upload"></i> <span>Import JSON</span>
+          <input type="file" id="file-import" accept=".json" style="display: none;">
+        </button>
+        <button id="btn-export" class="btn btn-secondary" title="Export as JSON file">
+          <i data-lucide="download"></i> <span>Export JSON</span>
+        </button>
+        <button id="btn-print" class="btn btn-secondary" title="Open print preview (Ctrl+P)">
+          <i data-lucide="printer"></i> <span>Print</span>
+        </button>
+        <button id="btn-download-pdf" class="btn btn-primary" title="Download PDF directly">
+          <i data-lucide="download-cloud"></i> <span>Download PDF</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="app-container">
+      
+      <!-- Editor Panel (Left) -->
+      <section class="editor-panel">
+        
+        <!-- Editor Tabs -->
+        <nav class="editor-tabs">
+          <button class="tab-btn active" data-tab="personal"><i data-lucide="user"></i> <span>Personal</span></button>
+          <button class="tab-btn" data-tab="experience"><i data-lucide="briefcase"></i> <span>Experience</span></button>
+          <button class="tab-btn" data-tab="education"><i data-lucide="graduation-cap"></i> <span>Education</span></button>
+          <button class="tab-btn" data-tab="projects"><i data-lucide="folder-git-2"></i> <span>Projects</span></button>
+          <button class="tab-btn" data-tab="skills"><i data-lucide="award"></i> <span>Skills</span></button>
+          <button class="tab-btn" data-tab="customize"><i data-lucide="sliders"></i> <span>Design</span></button>
+        </nav>
+
+        <!-- Form Content -->
+        <div class="tab-content-container">
+          
+          <!-- Personal Tab -->
+          <div class="tab-pane active" id="tab-personal">
+            <h2 class="section-title">Personal Details</h2>
+            <div class="form-grid">
+              <div class="form-group full-width">
+                <label for="p-name">Full Name</label>
+                <input type="text" id="p-name" placeholder="John Doe">
+              </div>
+              <div class="form-group">
+                <label for="p-title">Job Title</label>
+                <input type="text" id="p-title" placeholder="Senior Software Engineer">
+              </div>
+              <div class="form-group">
+                <label for="p-email">Email</label>
+                <input type="email" id="p-email" placeholder="john.doe@example.com">
+              </div>
+              <div class="form-group">
+                <label for="p-phone">Phone</label>
+                <input type="text" id="p-phone" placeholder="+1 (555) 123-4567">
+              </div>
+              <div class="form-group">
+                <label for="p-location">Location</label>
+                <input type="text" id="p-location" placeholder="San Francisco, CA">
+              </div>
+              <div class="form-group">
+                <label for="p-website">Portfolio Website</label>
+                <input type="url" id="p-website" placeholder="https://johndoe.dev">
+              </div>
+              <div class="form-group">
+                <label for="p-linkedin">LinkedIn Profile</label>
+                <input type="url" id="p-linkedin" placeholder="https://linkedin.com/in/johndoe">
+              </div>
+              <div class="form-group">
+                <label for="p-github">GitHub Profile</label>
+                <input type="url" id="p-github" placeholder="https://github.com/johndoe">
+              </div>
+              <div class="form-group full-width">
+                <label>Profile Image</label>
+                <div class="avatar-manager-wrapper">
+                  <div class="avatar-preview-current">
+                    <img id="avatar-preview-thumb" src="" alt="Avatar Preview" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22100%22 height=%22100%22><rect width=%22100%25%22 height=%22100%25%22 fill=%22%231e293b%22/><text x=%2250%25%22 y=%2255%25%22 font-family=%22sans-serif%22 font-size=%2212%22 fill=%22%2394a3b8%22 text-anchor=%22middle%22>No Image</text></svg>';">
+                    <button id="btn-remove-avatar" class="avatar-remove-btn" title="Remove image" type="button"><i data-lucide="x"></i></button>
+                  </div>
+                  <div class="avatar-controls">
+                    <div class="avatar-upload-row">
+                      <label class="btn btn-sm btn-secondary btn-upload-avatar">
+                        <i data-lucide="upload-cloud"></i> Upload Custom
+                        <input type="file" id="file-avatar" accept="image/*" style="display: none;">
+                      </label>
+                      <span class="avatar-or-text">or select template avatar:</span>
+                    </div>
+                    <div class="avatar-gallery-grid">
+                      <img class="gallery-thumb" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=80&auto=format&fit=crop&q=80" data-url="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80" alt="Avatar 1">
+                      <img class="gallery-thumb" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=80&auto=format&fit=crop&q=80" data-url="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80" alt="Avatar 2">
+                      <img class="gallery-thumb" src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=80&auto=format&fit=crop&q=80" data-url="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&auto=format&fit=crop&q=80" alt="Avatar 3">
+                      <img class="gallery-thumb" src="https://images.unsplash.com/photo-1628157582853-a796fa650a6a?w=80&auto=format&fit=crop&q=80" data-url="https://images.unsplash.com/photo-1628157582853-a796fa650a6a?w=150&auto=format&fit=crop&q=80" alt="Avatar 4">
+                      <img class="gallery-thumb" src="https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?w=80&auto=format&fit=crop&q=80" data-url="https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?w=150&auto=format&fit=crop&q=80" alt="Avatar 5">
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="form-group full-width">
+                <label for="p-summary">Professional Summary</label>
+                <textarea id="p-summary" rows="4" placeholder="Brief statement about your career path, goals, and core strengths..."></textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- Experience Tab -->
+          <div class="tab-pane" id="tab-experience">
+            <div class="section-header-flex">
+              <h2 class="section-title">Work Experience</h2>
+              <button class="btn btn-sm btn-outline" id="add-experience">
+                <i data-lucide="plus"></i> Add Job
+              </button>
+            </div>
+            <div id="experience-list" class="dynamic-list">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+
+          <!-- Education Tab -->
+          <div class="tab-pane" id="tab-education">
+            <div class="section-header-flex">
+              <h2 class="section-title">Education</h2>
+              <button class="btn btn-sm btn-outline" id="add-education">
+                <i data-lucide="plus"></i> Add Education
+              </button>
+            </div>
+            <div id="education-list" class="dynamic-list">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+
+          <!-- Projects Tab -->
+          <div class="tab-pane" id="tab-projects">
+            <div class="section-header-flex">
+              <h2 class="section-title">Projects</h2>
+              <button class="btn btn-sm btn-outline" id="add-project">
+                <i data-lucide="plus"></i> Add Project
+              </button>
+            </div>
+            <div id="projects-list" class="dynamic-list">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+
+          <!-- Skills Tab -->
+          <div class="tab-pane" id="tab-skills">
+            <div class="section-header-flex">
+              <h2 class="section-title">Skills & Competencies</h2>
+              <button class="btn btn-sm btn-outline" id="add-skill-group">
+                <i data-lucide="plus"></i> Add Category
+              </button>
+            </div>
+            <div id="skills-list" class="dynamic-list">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+
+          <!-- Design/Customize Tab -->
+          <div class="tab-pane" id="tab-customize">
+            <h2 class="section-title">Design Customization</h2>
+            
+            <div class="settings-group">
+              <h3>Choose Template</h3>
+              <div class="template-selector">
+                <label class="template-option">
+                  <input type="radio" name="design-template" value="modern" checked>
+                  <div class="template-card">
+                    <div class="template-card-preview minimalist"></div>
+                    <span>Modern Minimalist</span>
+                  </div>
+                </label>
+                <label class="template-option">
+                  <input type="radio" name="design-template" value="sidebar">
+                  <div class="template-card">
+                    <div class="template-card-preview creative"></div>
+                    <span>Creative Sidebar</span>
+                  </div>
+                </label>
+                <label class="template-option">
+                  <input type="radio" name="design-template" value="executive">
+                  <div class="template-card">
+                    <div class="template-card-preview executive"></div>
+                    <span>Executive Grid</span>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <div class="settings-group">
+              <h3>Colors & Accents</h3>
+              <div class="color-picker-grid">
+                <div class="form-group">
+                  <label for="color-accent">Accent Color</label>
+                  <div class="color-picker-wrapper">
+                    <input type="color" id="color-accent" value="#4f46e5">
+                    <span id="color-accent-hex" class="color-hex">#4f46e5</span>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="color-text">Text Color</label>
+                  <div class="color-picker-wrapper">
+                    <input type="color" id="color-text" value="#1f2937">
+                    <span id="color-text-hex" class="color-hex">#1f2937</span>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="color-bg">Resume Background</label>
+                  <div class="color-picker-wrapper">
+                    <input type="color" id="color-bg" value="#ffffff">
+                    <span id="color-bg-hex" class="color-hex">#ffffff</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="settings-group">
+              <h3>Typography & Layout</h3>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="select-font">Font Family</label>
+                  <select id="select-font">
+                    <option value="'Inter', sans-serif">Inter (Clean Modern)</option>
+                    <option value="'Outfit', sans-serif">Outfit (Geometric & Bold)</option>
+                    <option value="'Playfair Display', serif">Playfair Display (Elegant Serif)</option>
+                    <option value="system-ui, sans-serif">System Sans-Serif</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="select-spacing">Layout Spacing</label>
+                  <select id="select-spacing">
+                    <option value="compact">Compact (More content)</option>
+                    <option value="standard" selected>Standard</option>
+                    <option value="spacious">Spacious (Clean & Airy)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="select-font-size">Base Font Size</label>
+                  <select id="select-font-size">
+                    <option value="12px">12px (Small)</option>
+                    <option value="14px" selected>14px (Recommended)</option>
+                    <option value="16px">16px (Large)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="chk-avatar">Show Profile Picture</label>
+                  <label class="switch">
+                    <input type="checkbox" id="chk-avatar" checked>
+                    <span class="slider"></span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <div class="settings-group">
+              <h3>Section Ordering</h3>
+              <p class="settings-description">Reorder sections on your resume. Drag or click the arrows to move.</p>
+              <ul id="section-order-list" class="sortable-list">
+                <li data-section="summary" class="sort-item">
+                  <span class="sort-handle"><i data-lucide="grip-vertical"></i></span>
+                  <span>Professional Summary</span>
+                  <div class="sort-arrows">
+                    <button class="sort-arrow-up"><i data-lucide="chevron-up"></i></button>
+                    <button class="sort-arrow-down"><i data-lucide="chevron-down"></i></button>
+                  </div>
+                </li>
+                <li data-section="experience" class="sort-item">
+                  <span class="sort-handle"><i data-lucide="grip-vertical"></i></span>
+                  <span>Work Experience</span>
+                  <div class="sort-arrows">
+                    <button class="sort-arrow-up"><i data-lucide="chevron-up"></i></button>
+                    <button class="sort-arrow-down"><i data-lucide="chevron-down"></i></button>
+                  </div>
+                </li>
+                <li data-section="projects" class="sort-item">
+                  <span class="sort-handle"><i data-lucide="grip-vertical"></i></span>
+                  <span>Projects</span>
+                  <div class="sort-arrows">
+                    <button class="sort-arrow-up"><i data-lucide="chevron-up"></i></button>
+                    <button class="sort-arrow-down"><i data-lucide="chevron-down"></i></button>
+                  </div>
+                </li>
+                <li data-section="education" class="sort-item">
+                  <span class="sort-handle"><i data-lucide="grip-vertical"></i></span>
+                  <span>Education</span>
+                  <div class="sort-arrows">
+                    <button class="sort-arrow-up"><i data-lucide="chevron-up"></i></button>
+                    <button class="sort-arrow-down"><i data-lucide="chevron-down"></i></button>
+                  </div>
+                </li>
+                <li data-section="skills" class="sort-item">
+                  <span class="sort-handle"><i data-lucide="grip-vertical"></i></span>
+                  <span>Skills</span>
+                  <div class="sort-arrows">
+                    <button class="sort-arrow-up"><i data-lucide="chevron-up"></i></button>
+                    <button class="sort-arrow-down"><i data-lucide="chevron-down"></i></button>
+                  </div>
+                </li>
+              </ul>
+            </div>
+
+          </div>
+
+        </div>
+      </section>
+
+      <!-- Preview Panel (Right) -->
+      <section class="preview-panel">
+        <div class="preview-toolbar">
+          <div class="preview-status">
+            <span class="status-indicator live"></span>
+            <span>Live Preview</span>
+          </div>
+          <div class="zoom-controls">
+            <button id="zoom-out" class="zoom-btn" title="Zoom Out"><i data-lucide="minus"></i></button>
+            <span id="zoom-value">100%</span>
+            <button id="zoom-in" class="zoom-btn" title="Zoom In"><i data-lucide="plus"></i></button>
+          </div>
+        </div>
+
+        <div class="resume-sheet-container">
+          <!-- The actual printable A4 / Letter resume sheet -->
+          <div id="resume-sheet" class="resume-sheet template-modern spacing-standard" style="--accent-color: #4f46e5; --text-color: #1f2937; --bg-color: #ffffff; --font-family: 'Inter', sans-serif; --base-font-size: 14px;">
+            <!-- Rendered by JavaScript -->
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+  
+  <script src="./app.js" type="module"></script>
+</body>
+</html>
